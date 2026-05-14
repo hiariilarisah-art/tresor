@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0f1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BourseJass" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Portail Bourse Étudiant - Jah Kob GeoMaster Pro" />
+  <title>BourseJass — Trésor Public MG</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep:    #060b18;
+      --bg-card:    #0d1528;
+      --bg-glass:   rgba(13,21,40,0.72);
+      --gold:       #d4a843;
+      --gold-light: #f0c96a;
+      --gold-dim:   rgba(212,168,67,0.15);
+      --teal:       #1de9c0;
+      --teal-dim:   rgba(29,233,192,0.12);
+      --red-mg:     #e63946;
+      --white:      #f0f4ff;
+      --muted:      #6b7a99;
+      --border:     rgba(212,168,67,0.18);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+    html, body {
+      width:100%; height:100%;
+      background: var(--bg-deep);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    /* ─── SPLASH SCREEN ─── */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg-deep);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    #splash.hide {
+      opacity: 0; transform: scale(1.05); pointer-events: none;
+    }
+
+    .splash-bg {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+    .splash-bg::before {
+      content:'';
+      position:absolute; top:-40%; left:-20%;
+      width:140%; height:140%;
+      background: radial-gradient(ellipse at 30% 40%, rgba(212,168,67,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 75% 70%, rgba(29,233,192,0.06) 0%, transparent 55%);
+      animation: bgPulse 6s ease-in-out infinite alternate;
+    }
+    @keyframes bgPulse {
+      from { transform: scale(1) rotate(0deg); }
+      to   { transform: scale(1.08) rotate(2deg); }
+    }
+
+    /* Animated grid lines */
+    .grid-lines {
+      position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(212,168,67,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,168,67,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridSlide 20s linear infinite;
+    }
+    @keyframes gridSlide {
+      from { background-position: 0 0; }
+      to   { background-position: 40px 40px; }
+    }
+
+    .splash-logo-wrap {
+      position: relative; z-index:2;
+      display:flex; flex-direction:column; align-items:center;
+      animation: splashIn 1s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes splashIn {
+      from { opacity:0; transform: translateY(30px) scale(0.9); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    .logo-ring {
+      width: 100px; height: 100px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, var(--gold) 0%, #b8860b 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 1px rgba(212,168,67,0.3),
+                  0 0 40px rgba(212,168,67,0.25),
+                  0 20px 60px rgba(0,0,0,0.5);
+      position: relative;
+      animation: ringPulse 3s ease-in-out infinite;
+    }
+    @keyframes ringPulse {
+      0%,100% { box-shadow: 0 0 0 1px rgba(212,168,67,0.3), 0 0 40px rgba(212,168,67,0.25), 0 20px 60px rgba(0,0,0,0.5); }
+      50%      { box-shadow: 0 0 0 1px rgba(212,168,67,0.5), 0 0 60px rgba(212,168,67,0.4), 0 20px 60px rgba(0,0,0,0.5); }
+    }
+    .logo-ring svg { width:52px; height:52px; }
+
+    .splash-title {
+      margin-top: 22px;
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 60%, #a07020 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: splashIn 1s 0.15s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .splash-sub {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      animation: splashIn 1s 0.25s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .splash-user {
+      margin-top: 28px;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      padding: 8px 16px 8px 10px;
+      animation: splashIn 1s 0.4s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .splash-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--teal) 100%);
+      display:flex; align-items:center; justify-content:center;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem; font-weight: 800;
+      color: var(--bg-deep);
+    }
+    .splash-user-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem; font-weight: 600;
+      color: var(--gold-light);
+    }
+    .splash-user-role {
+      font-size: 0.68rem; color: var(--muted); margin-top:1px;
+    }
+
+    .splash-progress {
+      margin-top: 44px;
+      width: 160px; height: 2px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      overflow: hidden;
+      animation: splashIn 1s 0.5s both;
+    }
+    .splash-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--teal) 100%);
+      border-radius: 4px;
+      animation: loadBar 2.2s cubic-bezier(0.4,0,0.2,1) 0.6s forwards;
+      width: 0%;
+    }
+    @keyframes loadBar { to { width: 100%; } }
+
+    .splash-hint {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      animation: splashIn 1s 0.6s both;
+    }
+
+    /* ─── MAIN SHELL ─── */
+    #app {
+      display: none;
+      flex-direction: column;
+      height: 100vh; height: 100dvh;
+      width: 100%;
+    }
+    #app.visible { display: flex; }
+
+    /* ─── TOPBAR ─── */
+    .topbar {
+      flex-shrink: 0;
+      height: 56px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      position: relative; z-index: 100;
+    }
+    .topbar-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--teal) 100%);
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Syne',sans-serif; font-size:0.8rem; font-weight:800;
+      color: var(--bg-deep); flex-shrink:0;
+      box-shadow: 0 0 12px rgba(212,168,67,0.35);
+    }
+    .topbar-info { flex:1; min-width:0; }
+    .topbar-name {
+      font-family:'Syne',sans-serif; font-size:0.82rem; font-weight:700;
+      color: var(--gold-light);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .topbar-status {
+      font-size:0.65rem; color: var(--teal);
+      display:flex; align-items:center; gap:4px;
+    }
+    .topbar-status::before {
+      content:''; width:5px; height:5px; border-radius:50%;
+      background: var(--teal);
+      box-shadow: 0 0 6px var(--teal);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+    .topbar-btn {
+      width:36px; height:36px;
+      border-radius:10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; flex-shrink:0;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .topbar-btn:active { transform:scale(0.92); background:rgba(255,255,255,0.1); }
+    .topbar-btn svg { width:18px; height:18px; stroke: var(--muted); }
+
+    /* ─── WEBVIEW AREA ─── */
+    .webview-wrap {
+      flex:1; position:relative; overflow:hidden;
+    }
+
+    /* Loading overlay */
+    .load-overlay {
+      position:absolute; inset:0; z-index:50;
+      background: var(--bg-deep);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:16px;
+      transition: opacity 0.5s ease;
+    }
+    .load-overlay.hide { opacity:0; pointer-events:none; }
+
+    .load-spinner {
+      width:48px; height:48px;
+      border-radius:50%;
+      border:2px solid rgba(212,168,67,0.15);
+      border-top-color: var(--gold);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    .load-text {
+      font-size:0.78rem; color:var(--muted); letter-spacing:2px;
+      text-transform:uppercase;
+    }
+
+    /* The actual iframe */
+    #webframe {
+      width:100%; height:100%;
+      border:none;
+      background: #fff;
+      display:block;
+    }
+
+    /* ─── BOTTOM NAV ─── */
+    .bottom-nav {
+      flex-shrink:0;
+      height: 64px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display:flex; align-items:center;
+      padding: 0 8px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item {
+      flex:1; height:100%;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:4px; cursor:pointer;
+      border-radius:12px;
+      transition: background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item:active { background: rgba(255,255,255,0.05); }
+    .nav-item.active .nav-icon { color: var(--gold); }
+    .nav-item.active .nav-label { color: var(--gold-light); }
+    .nav-icon { color: var(--muted); transition:color 0.2s; }
+    .nav-icon svg { width:22px; height:22px; }
+    .nav-label { font-size:0.62rem; color:var(--muted); letter-spacing:0.5px; transition:color 0.2s; }
+
+    /* Refresh indicator */
+    .refresh-bar {
+      position:absolute; top:0; left:0; right:0;
+      height:2px; z-index:200;
+      background: linear-gradient(90deg, var(--gold), var(--teal), var(--gold));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+      opacity:0; transition:opacity 0.3s;
+    }
+    .refresh-bar.active { opacity:1; }
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius:12px; padding:10px 18px;
+      font-size:0.78rem; color:var(--gold-light);
+      white-space:nowrap;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      z-index:500;
+      opacity:0; transition: opacity 0.3s, transform 0.3s;
+      pointer-events:none;
+    }
+    .toast.show {
+      opacity:1; transform:translateX(-50%) translateY(0);
+    }
+
+    /* ─── SETTINGS PANEL ─── */
+    .panel-overlay {
+      position:fixed; inset:0; z-index:300;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      opacity:0; pointer-events:none;
+      transition: opacity 0.3s;
+    }
+    .panel-overlay.open { opacity:1; pointer-events:all; }
+
+    .settings-panel {
+      position:fixed; bottom:0; left:0; right:0; z-index:400;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-radius:20px 20px 0 0;
+      padding: 12px 20px 36px;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+    }
+    .settings-panel.open { transform: translateY(0); }
+
+    .panel-handle {
+      width:40px; height:4px; border-radius:2px;
+      background: rgba(255,255,255,0.12);
+      margin:0 auto 20px;
+    }
+    .panel-title {
+      font-family:'Syne',sans-serif; font-size:1rem; font-weight:700;
+      color:var(--gold-light); margin-bottom:18px;
+    }
+    .panel-row {
+      display:flex; align-items:center;
+      padding:14px 0;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+      gap:14px; cursor:pointer;
+    }
+    .panel-row:last-child { border-bottom:none; }
+    .panel-row:active { opacity:0.7; }
+    .panel-row-icon {
+      width:38px; height:38px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .panel-row-icon svg { width:20px; height:20px; }
+    .panel-row-text { flex:1; }
+    .panel-row-label { font-size:0.85rem; font-weight:500; color:var(--white); }
+    .panel-row-desc  { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+    .panel-row-arrow { color:var(--muted); }
+    .panel-row-arrow svg { width:16px; height:16px; }
+
+    /* ─── URL BAR (on panel) ─── */
+    .url-display {
+      background: rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:10px; padding:10px 14px;
+      font-size:0.72rem; color:var(--muted);
+      display:flex; align-items:center; gap:8px;
+      margin-bottom:16px; word-break:break-all;
+    }
+    .url-display svg { width:14px; height:14px; flex-shrink:0; stroke:var(--teal); }
+
+    /* Madagascar flag stripe */
+    .mg-stripe {
+      position:absolute; left:0; top:0; bottom:0;
+      width:3px;
+      background: linear-gradient(
+        to bottom,
+        #fff 0%, #fff 33%,
+        var(--red-mg) 33%, var(--red-mg) 67%,
+        #00853E 67%, #00853E 100%
+      );
+      border-radius:0 2px 2px 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ SPLASH ═══════════════════════════════ -->
+<div id="splash">
+  <div class="splash-bg">
+    <div class="grid-lines"></div>
+  </div>
+
+  <div class="splash-logo-wrap">
+    <div class="logo-ring">
+      <!-- Wallet / coin icon -->
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 7H3C2.44772 7 2 7.44772 2 8V19C2 19.5523 2.44772 20 3 20H21C21.5523 20 22 19.5523 22 19V8C22 7.44772 21.5523 7 21 7Z" stroke="#060b18" stroke-width="1.5" fill="rgba(6,11,24,0.4)"/>
+        <path d="M16 2L7 7H19L16 2Z" stroke="#060b18" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="17" cy="13.5" r="1.5" fill="#d4a843"/>
+        <path d="M2 11H22" stroke="#060b18" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <div class="splash-title">BourseJass</div>
+    <div class="splash-sub">Trésor Public Madagascar</div>
+
+    <div class="splash-user">
+      <div class="splash-avatar">JK</div>
+      <div>
+        <div class="splash-user-name">Jah Kob · GeoMaster Pro</div>
+        <div class="splash-user-role">Étudiant L2 Géographie · ZOHY 2024–25</div>
+      </div>
+    </div>
+
+    <div class="splash-progress">
+      <div class="splash-progress-bar"></div>
+    </div>
+    <div class="splash-hint">Connexion en cours…</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ APP SHELL ═══════════════════════════════ -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="mg-stripe"></div>
+    <div class="topbar-avatar">JK</div>
+    <div class="topbar-info">
+      <div class="topbar-name">Jah Kob · GeoMaster Pro</div>
+      <div class="topbar-status">Connecté · Bourse Trésor</div>
+    </div>
+    <div class="topbar-btn" id="refreshBtn" title="Actualiser">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 4v6h-6M1 20v-6h6"/>
+        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+      </svg>
+    </div>
+    <div class="topbar-btn" id="menuBtn" title="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- WEBVIEW -->
+  <div class="webview-wrap">
+    <div class="refresh-bar" id="refreshBar"></div>
+
+    <!-- Loading overlay -->
+    <div class="load-overlay" id="loadOverlay">
+      <div class="load-spinner"></div>
+      <div class="load-text">Chargement…</div>
+    </div>
+
+    <iframe
+      id="webframe"
+      src="https://app.tresorpublic.mg:12000/wallet/login"
+      allow="*"
+      sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation allow-downloads"
+      referrerpolicy="no-referrer"
+    ></iframe>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="navHome" onclick="navTo('home')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </span>
+      <span class="nav-label">Accueil</span>
+    </div>
+    <div class="nav-item" id="navWallet" onclick="navTo('wallet')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+      </span>
+      <span class="nav-label">Wallet</span>
+    </div>
+    <div class="nav-item" id="navBourse" onclick="navTo('bourse')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+        </svg>
+      </span>
+      <span class="nav-label">Bourse</span>
+    </div>
+    <div class="nav-item" id="navInfo" onclick="navTo('info')">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </span>
+      <span class="nav-label">Info</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SETTINGS PANEL -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+<div class="settings-panel" id="settingsPanel">
+  <div class="panel-handle"></div>
+  <div class="panel-title">⚙️ Menu BourseJass</div>
+
+  <div class="url-display">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+    https://app.tresorpublic.mg:12000/wallet/login
+  </div>
+
+  <div class="panel-row" onclick="doRefresh(); closePanel();">
+    <div class="panel-row-icon" style="background:rgba(29,233,192,0.12)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1de9c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+    </div>
+    <div class="panel-row-text">
+      <div class="panel-row-label">Actualiser la page</div>
+      <div class="panel-row-desc">Recharger le portail bourse</div>
+    </div>
+    <div class="panel-row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>
+
+  <div class="panel-row" onclick="openInBrowser();">
+    <div class="panel-row-icon" style="background:rgba(212,168,67,0.12)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#d4a843" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </div>
+    <div class="panel-row-text">
+      <div class="panel-row-label">Ouvrir dans le navigateur</div>
+      <div class="panel-row-desc">Accéder au site complet</div>
+    </div>
+    <div class="panel-row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>
+
+  <div class="panel-row" onclick="showAbout();">
+    <div class="panel-row-icon" style="background:rgba(230,57,70,0.12)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e63946" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.582-7 8-7s8 3 8 7"/></svg>
+    </div>
+    <div class="panel-row-text">
+      <div class="panel-row-label">Jah Kob · GeoMaster Pro</div>
+      <div class="panel-row-desc">L2 Géographie · Promo ZOHY 2024–25</div>
+    </div>
+    <div class="panel-row-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>
+</div>
+
+<script>
+  const TARGET_URL = 'https://app.tresorpublic.mg:12000/wallet/login';
+  const URLS = {
+    home:   'https://app.tresorpublic.mg:12000/wallet/login',
+    wallet: 'https://app.tresorpublic.mg:12000/wallet/login',
+    bourse: 'https://app.tresorpublic.mg:12000/wallet/login',
+    info:   'https://app.tresorpublic.mg:12000/wallet/login',
+  };
+
+  const frame      = document.getElementById('webframe');
+  const overlay    = document.getElementById('loadOverlay');
+  const splash     = document.getElementById('splash');
+  const app        = document.getElementById('app');
+  const refreshBar = document.getElementById('refreshBar');
+  const toastEl    = document.getElementById('toast');
+
+  // ── Splash → App
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      splash.classList.add('hide');
+      setTimeout(() => {
+        splash.style.display = 'none';
+        app.classList.add('visible');
+      }, 700);
+    }, 2800);
+  });
+
+  // ── IFrame load events
+  frame.addEventListener('load', () => {
+    setTimeout(() => overlay.classList.add('hide'), 400);
+    refreshBar.classList.remove('active');
+  });
+
+  // ── Refresh
+  function doRefresh() {
+    overlay.classList.remove('hide');
+    refreshBar.classList.add('active');
+    frame.src = frame.src + '';   // force reload
+    // alternate: frame.contentWindow?.location.reload();
+    showToast('Page actualisée');
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click', doRefresh);
+
+  // ── Bottom nav
+  function navTo(key) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById('nav' + key.charAt(0).toUpperCase() + key.slice(1))?.classList.add('active');
+    overlay.classList.remove('hide');
+    refreshBar.classList.add('active');
+    frame.src = URLS[key] || TARGET_URL;
+    showToast('Navigation: ' + key);
+  }
+
+  // ── Menu
+  document.getElementById('menuBtn').addEventListener('click', openPanel);
+  function openPanel() {
+    document.getElementById('panelOverlay').classList.add('open');
+    document.getElementById('settingsPanel').classList.add('open');
+  }
+  function closePanel() {
+    document.getElementById('panelOverlay').classList.remove('open');
+    document.getElementById('settingsPanel').classList.remove('open');
+  }
+
+  // ── Open in browser
+  function openInBrowser() {
+    window.open(TARGET_URL, '_blank');
+    closePanel();
+  }
+
+  // ── About toast
+  function showAbout() {
+    closePanel();
+    showToast('🎓 Jah Kob · GeoMaster Pro · ZOHY 2024–25');
+  }
+
+  // ── Toast
+  let toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // ── PWA install prompt (Android)
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    setTimeout(() => showToast('💡 Installez BourseJass sur votre écran !'), 4000);
+  });
+
+  // ── Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
